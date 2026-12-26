@@ -20,7 +20,8 @@ def today_all(
 
     for repo in _find_repos(root, explicit_path):
         added, deleted = _count_repo(repo)
-        total_count_repos[repo].append((added, deleted))
+        if added != 0 or deleted != 0:
+            total_count_repos[repo].append((added, deleted))
         total_added += added
         total_deleted += deleted
 

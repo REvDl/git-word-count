@@ -1,0 +1,27 @@
+from pathlib import Path
+from .counter import count_repo as _count_repo
+from .scanner import find_repos as _find_repos
+from collections import defaultdict
+
+
+def count_repo(path: Path) -> tuple[int, int]:
+    return _count_repo(path)
+
+
+def find_repos(root: Path = Path("."), explicit_path: bool = False) -> list[Path]:
+    return _find_repos(root, explicit_path)
+
+
+def today_all(
+    root: Path = Path("."), explicit_path: bool = False
+) -> tuple[dict[Path, list[tuple[int, int]]], int, int]:
+    total_added, total_deleted = 0, 0
+    total_count_repos: defaultdict[Path, list[tuple[int, int]]] = defaultdict(list)
+
+    for repo in _find_repos(root, explicit_path):
+        added, deleted = _count_repo(repo)
+        total_count_repos[repo].append((added, deleted))
+        total_added += added
+        total_deleted += deleted
+
+    return dict(total_count_repos), total_added, total_deleted

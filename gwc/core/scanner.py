@@ -2,7 +2,10 @@ import os
 from pathlib import Path
 
 
-ALWAYS_IGNORE = {".venv"}
+ALWAYS_IGNORE = {
+    ".venv", "venv", "node_modules", "__pycache__", "$Recycle.Bin",
+    ".cache", ".cargo", ".rustup", ".gradle", ".npm", ".nuget",
+}
 SYSTEM_IGNORE = {"Program Files"}
 
 def find_repos(root: Path, explicit_path: bool = False) -> list[Path]:

@@ -13,7 +13,7 @@ def find_repos(root: Path = Path("."), explicit_path: bool = False) -> list[Path
     return _find_repos(root, explicit_path)
 
 
-def today_all(
+def count_all(
     period: tuple[datetime, datetime | None], root: Path = Path("."), explicit_path: bool = False,
 ) -> tuple[dict[Path, list[tuple[int, int]]], int, int]:
     total_added, total_deleted = 0, 0

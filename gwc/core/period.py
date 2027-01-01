@@ -1,7 +1,7 @@
 import re
 from datetime import date, datetime, time, timedelta
 
-ALIASES = {"week": "1w", "month": "1m", "year": "1y"}
+ALIASES = {"today": "1d", "week": "1w", "month": "1m", "year": "1y"}
 UNIT_DAYS = {"d": 1, "w": 7, "m": 30, "y": 365}
 MIN_DATE = date(1971, 1, 1)
 MAX_DATE = date(2099, 12, 31)

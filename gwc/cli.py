@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 import typer
-from .core import count_repo, today_all, parse_period
+from .core import count_repo, count_all, parse_period
 from rich.console import Console
 from rich.table import Table
 
@@ -18,33 +18,32 @@ def read_period(text: str):
     except ValueError as e:
         raise typer.BadParameter(str(e))
 
+@app.callback()
+def main_callback():
+    pass
 
-@app.command("today")
-def today(
-    period: Annotated[str, typer.Argument()] = "1d",
-    repo_path: Annotated[Path, typer.Option("--path")] = Path("."),
-):
-    added, deleted = count_repo(repo_path, read_period(period))
-
-    table = Table("Repository", "Added", "Deleted")
-    table.add_row(repo_path.resolve().name, str(added), str(deleted))
-    console.print(table)
-
-
-@app.command("today-all")
-def today_all_cmd(
+@app.command("stats")
+def stats(
     period: Annotated[str, typer.Argument()] = "1d",
     root: Annotated[Path, typer.Option("--path")] = Path("."),
+    all_repos: Annotated[bool, typer.Option("--all")] = False,
     explicit_path: Annotated[bool, typer.Option()] = False,
 ):
-    repos, total_added, total_deleted = today_all(read_period(period), root, explicit_path)
+    if all_repos:
+        repos, total_added, total_deleted = count_all(read_period(period), root, explicit_path)
 
-    table = Table("Repository", "Added", "Deleted")
-    for repo, stats in repos.items():
-        added = sum(a for a, _ in stats)
-        deleted = sum(d for _, d in stats)
-        table.add_row(repo.resolve().name, str(added), str(deleted))
+        table = Table("Repository", "Added", "Deleted")
+        for repo, lines in repos.items():
+            added = sum(a for a, _ in lines)
+            deleted = sum(d for _, d in lines)
+            table.add_row(repo.resolve().name, str(added), str(deleted))
 
-    table.add_section()
-    table.add_row("Total", str(total_added), str(total_deleted))
-    console.print(table)
+        table.add_section()
+        table.add_row("Total", str(total_added), str(total_deleted))
+        console.print(table)
+    else:
+        added, deleted = count_repo(root, read_period(period))
+
+        table = Table("Repository", "Added", "Deleted")
+        table.add_row(root.resolve().name, str(added), str(deleted))
+        console.print(table)

@@ -4,12 +4,15 @@ import typer
 from .core import count_repo, count_all, parse_period
 from rich.console import Console
 from rich.table import Table
+from .commands.config import config_app
+
 
 
 app = typer.Typer(
     name = "gwc",
     no_args_is_help=False,
 )
+app.add_typer(config_app, name="config")
 console = Console()
 
 def read_period(text: str):

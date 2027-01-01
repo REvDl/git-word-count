@@ -7,9 +7,10 @@ name = "git-word-count"
 version = "0.1.0"
 description = "Fast CLI tool to count lines of code and git activity across local repositories"
 license = "GPL-3.0-or-later"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "typer",
+    "tomli-w",
 ]
 [project.scripts]
 gwc = "gwc.__main__:main"

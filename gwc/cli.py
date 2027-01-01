@@ -5,7 +5,7 @@ import typer
 from .config import get_emails
 from .core import count_repo, count_all, parse_period
 from rich.console import Console
-from rich.table import Table
+from .ui import build_table
 from .commands.config import config_app
 from . import __version__
 
@@ -55,26 +55,20 @@ def stats(
     else:
         authors = author or get_emails()
     if all_repos:
-        repos, total_added, total_deleted = count_all(read_period(period), root, explicit_path, authors)
-
-        table = Table("Repository", "Added", "Deleted")
-        for repo, lines in repos.items():
-            added = sum(a for a, _ in lines)
-            deleted = sum(d for _, d in lines)
-            table.add_row(repo.resolve().name, str(added), str(deleted))
-
-        table.add_section()
-        table.add_row("Total", str(total_added), str(total_deleted))
-        console.print(table)
+        repos, _, _ = count_all(parse_period(period), root, explicit_path, authors)
+        rows = [
+            (repo.name, sum(a for a, _ in lines), sum(d for _, d in lines))
+            for repo, lines in repos.items()
+        ]
     else:
         try:
-            added, deleted = count_repo(root, read_period(period), authors)
+            added, deleted = count_repo(root, parse_period(period), authors)
         except RuntimeError as e:
             typer.echo(f"Error: {e}\nHint: use --all to scan subfolders", err=True)
             raise typer.Exit(code=1)
-        if added == 0 and deleted == 0:
-            typer.echo("No changes for this period")
-            return
-        table = Table("Repository", "Added", "Deleted")
-        table.add_row(root.resolve().name, str(added), str(deleted))
-        console.print(table)
+        rows = [(root.resolve().name, added, deleted)] if added or deleted else []
+
+    if not rows:
+        typer.echo("No changes for this period")
+        return
+    console.print(build_table(rows, period))

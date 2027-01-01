@@ -3,7 +3,7 @@ import subprocess
 import shutil
 from datetime import datetime
 
-def count_repo(repo_path: Path, period: tuple[datetime, datetime | None]) -> tuple[int, int]:
+def count_repo(repo_path: Path, period: tuple[datetime, datetime | None], authors: list[str] | None = None) -> tuple[int, int]:
     git_exe = shutil.which("git")
     if not git_exe:
         return 0,0
@@ -17,6 +17,9 @@ def count_repo(repo_path: Path, period: tuple[datetime, datetime | None]) -> tup
     ]
     if period[1]:
         cmd.append(f"--until={period[1]}")
+    if authors:
+        for author in authors:
+            cmd.append(f"--author={author}")
     res = subprocess.run(
         cmd,
         cwd=repo_path,

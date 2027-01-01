@@ -1,6 +1,8 @@
 from pathlib import Path
 from typing import Annotated
 import typer
+
+from .config import get_emails
 from .core import count_repo, count_all, parse_period
 from rich.console import Console
 from rich.table import Table
@@ -31,9 +33,15 @@ def stats(
     root: Annotated[Path, typer.Option("--path")] = Path("."),
     all_repos: Annotated[bool, typer.Option("--all")] = False,
     explicit_path: Annotated[bool, typer.Option()] = False,
+    author: Annotated[list[str] | None, typer.Option("--author")] = None,
+    all_authors: Annotated[bool, typer.Option()] = False,
 ):
+    if all_authors:
+        authors = []
+    else:
+        authors = author or get_emails()
     if all_repos:
-        repos, total_added, total_deleted = count_all(read_period(period), root, explicit_path)
+        repos, total_added, total_deleted = count_all(read_period(period), root, explicit_path, authors)
 
         table = Table("Repository", "Added", "Deleted")
         for repo, lines in repos.items():
@@ -45,7 +53,7 @@ def stats(
         table.add_row("Total", str(total_added), str(total_deleted))
         console.print(table)
     else:
-        added, deleted = count_repo(root, read_period(period))
+        added, deleted = count_repo(root, read_period(period), authors)
 
         table = Table("Repository", "Added", "Deleted")
         table.add_row(root.resolve().name, str(added), str(deleted))

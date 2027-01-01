@@ -1,6 +1,6 @@
 import typer
 
-from ..config import load_config, save_config
+from ..config import load_config, save_config, CONFIG_PATH, get_emails
 
 config_app = typer.Typer(help="Manage gwc settings")
 email_app = typer.Typer(help="Manage author emails")
@@ -12,6 +12,26 @@ def _save_emails(data: dict, emails: list[str]) -> None:
     save_config(data)
     typer.echo(f"Emails: {', '.join(emails) or '(none, git user.email is used)'}")
 
+
+@config_app.command("path")
+def get_path():
+    typer.echo(CONFIG_PATH)
+
+
+@email_app.command("list")
+def email_list():
+    """Show emails used for counting"""
+    from_config = bool(load_config().get("emails"))
+    emails = get_emails()
+
+    if not emails:
+        typer.echo("No emails: set one in gwc config or git user.email")
+        return
+
+    if not from_config:
+        typer.echo("Config is empty, taken from git user.email:")
+    for email in emails:
+        typer.echo(email)
 
 @email_app.command("set")
 def email_set(emails: list[str]):

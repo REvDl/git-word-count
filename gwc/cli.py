@@ -53,8 +53,14 @@ def stats(
         table.add_row("Total", str(total_added), str(total_deleted))
         console.print(table)
     else:
-        added, deleted = count_repo(root, read_period(period), authors)
-
+        try:
+            added, deleted = count_repo(root, read_period(period), authors)
+        except RuntimeError as e:
+            typer.echo(f"Error: {e}\nHint: use --all to scan subfolders", err=True)
+            raise typer.Exit(code=1)
+        if added == 0 and deleted == 0:
+            typer.echo("No changes for this period")
+            return
         table = Table("Repository", "Added", "Deleted")
         table.add_row(root.resolve().name, str(added), str(deleted))
         console.print(table)

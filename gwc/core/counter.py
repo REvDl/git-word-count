@@ -28,6 +28,8 @@ def count_repo(repo_path: Path, period: tuple[datetime, datetime | None], author
         encoding="utf-8",
         errors="replace",
     )
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip())
     added, deleted = 0, 0
     for line in res.stdout.splitlines():
         if not line:

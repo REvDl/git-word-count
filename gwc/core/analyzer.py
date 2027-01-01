@@ -1,11 +1,12 @@
+from datetime import datetime
 from pathlib import Path
 from .counter import count_repo as _count_repo
 from .scanner import find_repos as _find_repos
 from collections import defaultdict
 
 
-def count_repo(path: Path) -> tuple[int, int]:
-    return _count_repo(path)
+def count_repo(path: Path, period: tuple[datetime, datetime | None]) -> tuple[int, int]:
+    return _count_repo(path, period)
 
 
 def find_repos(root: Path = Path("."), explicit_path: bool = False) -> list[Path]:
@@ -13,13 +14,13 @@ def find_repos(root: Path = Path("."), explicit_path: bool = False) -> list[Path
 
 
 def today_all(
-    root: Path = Path("."), explicit_path: bool = False
+    period: tuple[datetime, datetime | None], root: Path = Path("."), explicit_path: bool = False,
 ) -> tuple[dict[Path, list[tuple[int, int]]], int, int]:
     total_added, total_deleted = 0, 0
     total_count_repos: defaultdict[Path, list[tuple[int, int]]] = defaultdict(list)
 
     for repo in _find_repos(root, explicit_path):
-        added, deleted = _count_repo(repo)
+        added, deleted = _count_repo(repo, period)
         if added != 0 or deleted != 0:
             total_count_repos[repo].append((added, deleted))
         total_added += added

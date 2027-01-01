@@ -1,23 +1,24 @@
 from pathlib import Path
 import subprocess
 import shutil
+from datetime import datetime
 
-
-
-def count_repo(repo_path: Path) -> tuple[int, int]:
+def count_repo(repo_path: Path, period: tuple[datetime, datetime | None]) -> tuple[int, int]:
     git_exe = shutil.which("git")
     if not git_exe:
         return 0,0
-
+    cmd = [
+                git_exe,
+                "log",
+                "--all",
+                f"--since={period[0]}",
+                "--numstat",
+                "--pretty=tformat:",
+    ]
+    if period[1]:
+        cmd.append(f"--until={period[1]}")
     res = subprocess.run(
-        [
-            git_exe,
-            "log",
-            "--all",
-            "--since=midnight",
-            "--numstat",
-            "--pretty=tformat:",
-        ],
+        cmd,
         cwd=repo_path,
         capture_output=True,
         text=True,

@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 import typer
-from .core import count_repo, today_all
+from .core import count_repo, today_all, parse_period
 from rich.console import Console
 from rich.table import Table
 
@@ -12,24 +12,32 @@ app = typer.Typer(
 )
 console = Console()
 
+def read_period(text: str):
+    try:
+        return parse_period(text)
+    except ValueError as e:
+        raise typer.BadParameter(str(e))
+
 
 @app.command("today")
 def today(
-    repo_path: Annotated[Path, typer.Argument()] = Path("."),
+    period: Annotated[str, typer.Argument()] = "1d",
+    repo_path: Annotated[Path, typer.Option("--path")] = Path("."),
 ):
-    total = count_repo(repo_path)
+    added, deleted = count_repo(repo_path, read_period(period))
 
-    table = Table("Repository", "Lines")
-    table.add_row(repo_path.resolve().name, str(total))
+    table = Table("Repository", "Added", "Deleted")
+    table.add_row(repo_path.resolve().name, str(added), str(deleted))
     console.print(table)
 
 
 @app.command("today-all")
 def today_all_cmd(
-    root: Annotated[Path, typer.Argument()] = Path("."),
+    period: Annotated[str, typer.Argument()] = "1d",
+    root: Annotated[Path, typer.Option("--path")] = Path("."),
     explicit_path: Annotated[bool, typer.Option()] = False,
 ):
-    repos, total_added, total_deleted = today_all(root, explicit_path)
+    repos, total_added, total_deleted = today_all(read_period(period), root, explicit_path)
 
     table = Table("Repository", "Added", "Deleted")
     for repo, stats in repos.items():

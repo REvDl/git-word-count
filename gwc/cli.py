@@ -7,7 +7,7 @@ from .core import count_repo, count_all, parse_period
 from rich.console import Console
 from rich.table import Table
 from .commands.config import config_app
-
+from . import __version__
 
 
 app = typer.Typer(
@@ -23,10 +23,21 @@ def read_period(text: str):
     except ValueError as e:
         raise typer.BadParameter(str(e))
 
-@app.callback()
-def main_callback():
-    pass
 
+def version_callback(value: bool):
+    if value:
+        typer.echo(f"gwc {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main_callback(
+    version: Annotated[
+        bool | None,
+        typer.Option("--version", "-v", callback=version_callback, is_eager=True),
+    ] = None,
+):
+    pass
 @app.command("stats")
 def stats(
     period: Annotated[str, typer.Argument()] = "1d",
@@ -36,6 +47,9 @@ def stats(
     author: Annotated[list[str] | None, typer.Option("--author")] = None,
     all_authors: Annotated[bool, typer.Option()] = False,
 ):
+    root = root.expanduser()
+    if not root.is_dir():
+        raise typer.BadParameter(f"Folder not found: {root}")
     if all_authors:
         authors = []
     else:
